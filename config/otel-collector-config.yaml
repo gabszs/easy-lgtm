@@ -169,8 +169,15 @@ exporters:
   prometheus:
     endpoint: 0.0.0.0:8889
     send_timestamps: true
-    resource_to_telemetry_conversion:
-      enabled: true
+    resource_constant_labels:
+      included:
+        - service.name
+        - service.namespace
+        - service.version
+        - deployment.environment
+        - deployment.environment.name
+        - host.name
+        - container.name
 
   otlp_http/loki:
     endpoint: http://loki:3100/otlp
