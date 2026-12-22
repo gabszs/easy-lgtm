@@ -19,7 +19,7 @@ services:
       - /var/run/docker.sock:/var/run/docker.sock:ro
       - ./config/otel-collector-config.yaml:/etc/otel-collector-config.yaml:ro
     command:
-      - --config=/etc/otel-collector-config.yaml:ro
+      - --config=/etc/otel-collector-config.yaml
       - --feature-gates=service.profilesSupport,receiver.postgresql.separateSchemaAttr
 
   # alloy:
@@ -50,7 +50,7 @@ services:
       - ./config/prometheus.yaml:/etc/prometheus/prometheus.yaml:ro
       - prometheus-data:/prometheus
     command:
-      - --config.file=/etc/prometheus/prometheus.yaml:ro
+      - --config.file=/etc/prometheus/prometheus.yaml
       - --web.enable-remote-write-receiver # Prometheus 3 dropped --enable-feature=remote-write-receiver
       - --enable-feature=exemplar-storage
       - --storage.tsdb.retention.time=15d
@@ -65,7 +65,7 @@ services:
       - ./config/mimir-config.yaml:/etc/mimir.yaml:ro
       - mimir-data:/data
     command:
-      - --config.file=/etc/mimir.yaml:ro
+      - --config.file=/etc/mimir.yaml
       - --config.expand-env=true
 
   pyroscope:
@@ -79,7 +79,7 @@ services:
       - ./config/pyroscope-config.yaml:/etc/pyroscope/server.yaml:ro
       - pyroscope-data-v2:/data/pyroscope
     command:
-      - --config.file=/etc/pyroscope/server.yaml:ro
+      - --config.file=/etc/pyroscope/server.yaml
       - --config.expand-env=true
 
   loki:
