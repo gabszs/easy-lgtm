@@ -20,7 +20,7 @@ services:
       - /root/easy-lgtm/config/otel-collector-config.yaml:/etc/otel-collector-config.yaml
     command:
       - --config=/etc/otel-collector-config.yaml
-      - --feature-gates=service.profilesSupport,receiver.postgresql.separateSchemaAttr
+      - --feature-gates=service.profilesSupport,receiver.postgresql.separateSchemaAttr,-exporter.prometheus.DisableResourceToTelemetryConversion
 
   # alloy:
   #   image: grafana/alloy:latest
