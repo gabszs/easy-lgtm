@@ -17,7 +17,7 @@ services:
       - prometheus
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock:ro
-      - ./config/otel-collector-config.yaml:/etc/otel-collector-config.yaml:ro
+      - /root/easy-lgtm/config/otel-collector-config.yaml:/etc/otel-collector-config.yaml
     command:
       - --config=/etc/otel-collector-config.yaml
       - --feature-gates=service.profilesSupport,receiver.postgresql.separateSchemaAttr
@@ -47,7 +47,7 @@ services:
     container_name: prometheus
     restart: unless-stopped
     volumes:
-      - ./config/prometheus.yaml:/etc/prometheus/prometheus.yaml:ro
+      - /root/easy-lgtm/config/prometheus.yaml:/etc/prometheus/prometheus.yaml
       - prometheus-data:/prometheus
     command:
       - --config.file=/etc/prometheus/prometheus.yaml
@@ -62,7 +62,7 @@ services:
     env_file:
       - stack.env
     volumes:
-      - ./config/mimir-config.yaml:/etc/mimir.yaml:ro
+      - /root/easy-lgtm/config/mimir-config.yaml:/etc/mimir.yaml
       - mimir-data:/data
     command:
       - --config.file=/etc/mimir.yaml
@@ -76,7 +76,7 @@ services:
     env_file:
       - stack.env
     volumes:
-      - ./config/pyroscope-config.yaml:/etc/pyroscope/server.yaml:ro
+      - /root/easy-lgtm/config/pyroscope-config.yaml:/etc/pyroscope/server.yaml
       - pyroscope-data-v2:/data/pyroscope
     command:
       - --config.file=/etc/pyroscope/server.yaml
@@ -89,7 +89,7 @@ services:
     env_file:
       - stack.env
     volumes:
-      - ./config/loki-config.yaml:/etc/loki/config.yaml:ro
+      - /root/easy-lgtm/config/loki-config.yaml:/etc/loki/config.yaml
       - loki-data:/loki
     command: -config.file=/etc/loki/config.yaml -config.expand-env=true
 
@@ -100,7 +100,7 @@ services:
     env_file:
       - stack.env
     volumes:
-      - ./config/tempo-config.yaml:/etc/tempo/tempo-config.yaml:ro
+      - /root/easy-lgtm/config/tempo-config.yaml:/etc/tempo/tempo-config.yaml
       - tempo-data:/var/tempo
     command: -target=all -config.file=/etc/tempo/tempo-config.yaml -config.expand-env=true
 
@@ -125,9 +125,9 @@ services:
       grafana-db:
         condition: service_healthy
     volumes:
-      - ./config/grafana/grafana-dashboards.yaml:/etc/grafana/provisioning/dashboards/grafana-dashboards.yaml:ro
-      - ./config/grafana/grafana-datasources.yaml:/etc/grafana/provisioning/datasources/datasources.yaml:ro
-      - ./dashboards:/var/lib/grafana/dashboards:ro
+      - /root/easy-lgtm/config/grafana/grafana-dashboards.yaml:/etc/grafana/provisioning/dashboards/grafana-dashboards.yaml
+      - /root/easy-lgtm/config/grafana/grafana-datasources.yaml:/etc/grafana/provisioning/datasources/datasources.yaml
+      - /root/easy-lgtm/dashboards:/var/lib/grafana/dashboards
 
   grafana-db:
     image: postgres:17.7-alpine
