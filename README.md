@@ -13,7 +13,7 @@ Prometheus, Mimir, Loki, Tempo, Pyroscope, PostgreSQL, and Grafana MCP use the
 Compose network and do not publish host ports. OTLP ingest remains published on
 4317/4318, and Grafana remains on 3000. The Grafana MCP endpoint is internal at
 `http://grafana-mcp:8000/mcp`, uses the Grafana admin credentials from Portainer,
-and runs with writes disabled. It is not exposed outside the stack.
+and runs with writes disabled. It is not exposed outside the stack. Its bearer token is the Grafana admin password secret already kept in Portainer.
 
 Datasource provisioning configures trace-to-logs, trace-to-metrics, trace-to-
 profiles, exemplars, and Explore correlations for service names. These links
