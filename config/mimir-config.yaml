@@ -1,6 +1,10 @@
 # Mimir 3.2.x — monolithic, classic architecture (no Kafka), S3 (R2) backend.
 target: all,alertmanager,overrides-exporter
 
+# Mimir is reachable only inside this Compose network. Grafana and Prometheus
+# query it directly, so tenant auth is not needed on this private backend.
+auth_enabled: false
+
 server:
   http_listen_address: 0.0.0.0
   http_listen_port: 8080

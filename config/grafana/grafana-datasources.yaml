@@ -6,66 +6,74 @@ datasources:
     uid: prometheus
     url: http://prometheus:9090
     access: proxy
-    editable: true
-    isDefault: false
+    editable: false
+    isDefault: true
     jsonData:
-      timeInterval: 60s
+      timeInterval: 15s
       exemplarTraceIdDestinations:
         - name: trace_id
           datasourceUid: tempo
           urlDisplayLabel: "Trace: $${__value.raw}"
+    correlations:
+      - targetUID: loki
+        label: Logs for service
+        description: Search Loki for logs from this service
+        type: query
+        config:
+          field: service_name
+          target:
+            expr: '{service_name="$${__value.raw}"}'
 
   - name: Tempo
     type: tempo
     uid: tempo
     access: proxy
     url: http://tempo:3200
-    isDefault: true
-    editable: true
+    isDefault: false
+    editable: false
     jsonData:
       pdcInjected: false
-
       tracesToLogsV2:
-        customQuery: true
-        datasourceUid: "loki"
-        query: '{$${__tags}} | trace_id = "$${__trace.traceId}"'
+        datasourceUid: loki
+        spanStartTimeShift: -5m
+        spanEndTimeShift: 5m
+        filterByTraceID: true
         tags:
-          - key: "service.name"
-            value: "service_name"
-
+          - key: service.name
+            value: service_name
       tracesToMetrics:
-        datasourceUid: "prometheus"
+        datasourceUid: prometheus
+        spanStartTimeShift: -1h
+        spanEndTimeShift: 1h
+        tags:
+          - key: service.name
+            value: service_name
         queries:
-          - name: "Metrics"
-            query: '{method="GET"}'
-        tags:
-          - key: "service.name"
-            value: "service_name"
-
+          - name: Request rate
+            query: 'sum(rate(http_server_duration_milliseconds_count{$$__tags}[5m]))'
       tracesToProfiles:
-        datasourceUid: "pyroscope"
-        profileTypeId: "process_cpu:cpu:nanoseconds:cpu:nanoseconds"
+        datasourceUid: pyroscope
+        profileTypeId: process_cpu:cpu:nanoseconds:cpu:nanoseconds
         tags:
-          - key: "service.name"
-            value: "service_name"
-
+          - key: service.name
+            value: service_name
       search:
         hide: false
         filters:
-          - id: "service-name"
+          - id: service-name
             operator: "="
-            scope: "resource"
-            tag: "service.name"
-          - id: "span-name"
+            scope: resource
+            tag: service.name
+          - id: span-name
             operator: "="
-            scope: "span"
-            tag: "name"
+            scope: span
+            tag: name
       serviceMap:
-        datasourceUid: "prometheus"
+        datasourceUid: prometheus
       nodeGraph:
         enabled: true
       lokiSearch:
-        datasourceUid: "loki"
+        datasourceUid: loki
 
   - name: Loki
     type: loki
@@ -73,15 +81,24 @@ datasources:
     access: proxy
     url: http://loki:3100
     isDefault: false
-    editable: true
+    editable: false
     jsonData:
       derivedFields:
-        - name: "trace_id"
-          matcherType: "label"
-          matcherRegex: "trace_id"
-          url: "$${__value.raw}"
-          datasourceUid: "tempo"
+        - name: trace_id
+          matcherType: label
+          matcherRegex: trace_id
+          url: $${__value.raw}
+          datasourceUid: tempo
           urlDisplayLabel: "Trace: $${__value.raw}"
+    correlations:
+      - targetUID: prometheus
+        label: Metrics for service
+        description: Query Prometheus request rate for this service
+        type: query
+        config:
+          field: service_name
+          target:
+            expr: 'sum(rate(http_server_duration_milliseconds_count{service_name="$${__value.raw}"}[5m]))'
 
   - name: Pyroscope
     type: grafana-pyroscope-datasource
@@ -89,19 +106,34 @@ datasources:
     access: proxy
     url: http://pyroscope:4040
     isDefault: false
-    editable: true
+    editable: false
     jsonData:
       pdcInjected: false
+    correlations:
+      - targetUID: prometheus
+        label: Metrics for service
+        description: Query Prometheus request rate for this service
+        type: query
+        config:
+          field: service_name
+          target:
+            expr: 'sum(rate(http_server_duration_milliseconds_count{service_name="$${__value.raw}"}[5m]))'
 
-  - name: mimir
+  - name: Mimir
     type: prometheus
     uid: mimir
     access: proxy
     url: http://mimir:8080
     isDefault: false
-    editable: true
+    editable: false
     jsonData:
-      httpHeaderName1: "X-Scope-OrgID"
       pdcInjected: false
-    secureJsonData:
-      httpHeaderValue1: "I1pHVjJOSEkxTm1sa2RYWnBPR0UjKllXVnpMV05tWWcqOXBwSWttWEKQmTPPcBCCXsTAmHbUgnSzQtwcog=="
+    correlations:
+      - targetUID: loki
+        label: Logs for service
+        description: Search Loki for logs from this service
+        type: query
+        config:
+          field: service_name
+          target:
+            expr: '{service_name="$${__value.raw}"}'
