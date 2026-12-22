@@ -123,11 +123,14 @@ datasources:
     type: prometheus
     uid: mimir
     access: proxy
-    url: http://mimir:8080
+    url: http://mimir:8080/prometheus
     isDefault: false
     editable: false
     jsonData:
+      httpHeaderName1: X-Scope-OrgID
       pdcInjected: false
+    secureJsonData:
+      httpHeaderValue1: "1"
     correlations:
       - targetUID: loki
         label: Logs for service
