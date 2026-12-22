@@ -17,9 +17,9 @@ services:
       - prometheus
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock:ro
-      - /root/easy-lgtm/config/otel-collector-config.yaml:/etc/otel-collector-config.yaml
+      - ./config/otel-collector-config.yaml:/etc/otel-collector-config.yaml:ro
     command:
-      - --config=/etc/otel-collector-config.yaml
+      - --config=/etc/otel-collector-config.yaml:ro
       - --feature-gates=service.profilesSupport,receiver.postgresql.separateSchemaAttr
 
   # alloy:
@@ -47,10 +47,10 @@ services:
     container_name: prometheus
     restart: unless-stopped
     volumes:
-      - /root/easy-lgtm/config/prometheus.yaml:/etc/prometheus/prometheus.yaml
+      - ./config/prometheus.yaml:/etc/prometheus/prometheus.yaml:ro
       - prometheus-data:/prometheus
     command:
-      - --config.file=/etc/prometheus/prometheus.yaml
+      - --config.file=/etc/prometheus/prometheus.yaml:ro
       - --web.enable-remote-write-receiver # Prometheus 3 dropped --enable-feature=remote-write-receiver
       - --enable-feature=exemplar-storage
       - --storage.tsdb.retention.time=15d
@@ -62,10 +62,10 @@ services:
     env_file:
       - stack.env
     volumes:
-      - /root/easy-lgtm/config/mimir-config.yaml:/etc/mimir.yaml
+      - ./config/mimir-config.yaml:/etc/mimir.yaml:ro
       - mimir-data:/data
     command:
-      - --config.file=/etc/mimir.yaml
+      - --config.file=/etc/mimir.yaml:ro
       - --config.expand-env=true
 
   pyroscope:
@@ -76,10 +76,10 @@ services:
     env_file:
       - stack.env
     volumes:
-      - /root/easy-lgtm/config/pyroscope-config.yaml:/etc/pyroscope/server.yaml
+      - ./config/pyroscope-config.yaml:/etc/pyroscope/server.yaml:ro
       - pyroscope-data-v2:/data/pyroscope
     command:
-      - --config.file=/etc/pyroscope/server.yaml
+      - --config.file=/etc/pyroscope/server.yaml:ro
       - --config.expand-env=true
 
   loki:
@@ -89,7 +89,7 @@ services:
     env_file:
       - stack.env
     volumes:
-      - /root/easy-lgtm/config/loki-config.yaml:/etc/loki/config.yaml
+      - ./config/loki-config.yaml:/etc/loki/config.yaml:ro
       - loki-data:/loki
     command: -config.file=/etc/loki/config.yaml -config.expand-env=true
 
@@ -100,7 +100,7 @@ services:
     env_file:
       - stack.env
     volumes:
-      - /root/easy-lgtm/config/tempo-config.yaml:/etc/tempo/tempo-config.yaml
+      - ./config/tempo-config.yaml:/etc/tempo/tempo-config.yaml:ro
       - tempo-data:/var/tempo
     command: -target=all -config.file=/etc/tempo/tempo-config.yaml -config.expand-env=true
 
@@ -125,9 +125,9 @@ services:
       grafana-db:
         condition: service_healthy
     volumes:
-      - /root/easy-lgtm/config/grafana/grafana-dashboards.yaml:/etc/grafana/provisioning/dashboards/grafana-dashboards.yaml
-      - /root/easy-lgtm/config/grafana/grafana-datasources.yaml:/etc/grafana/provisioning/datasources/datasources.yaml
-      - /root/easy-lgtm/dashboards:/var/lib/grafana/dashboards
+      - ./config/grafana/grafana-dashboards.yaml:/etc/grafana/provisioning/dashboards/grafana-dashboards.yaml:ro
+      - ./config/grafana/grafana-datasources.yaml:/etc/grafana/provisioning/datasources/datasources.yaml:ro
+      - ./dashboards:/var/lib/grafana/dashboards:ro
 
   grafana-db:
     image: postgres:17.7-alpine
